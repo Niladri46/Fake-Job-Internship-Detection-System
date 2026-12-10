@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Fake Job & Internship Detection System</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen font-sans">
+
+    <!-- Navigation Header -->
+    <nav class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="p-2 bg-blue-600 rounded-lg text-white">
+                    <i class="fa-solid me-0 fa-shield-halved text-xl"></i>
+                </div>
+                <span class="font-bold text-xl tracking-wide bg-gradient-to-r from-blue-400 to-indigo-400 bg-clip-text text-transparent">
+                    JobShield AI
+                </span>
+            </div>
+            <div class="text-sm text-slate-400">
+                Powered by <span class="text-slate-200 font-semibold">DistilBERT & SQLite</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+        
+        <!-- Header Banner -->
+        <div class="text-center max-w-3xl mx-auto space-y-3">
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-white">
+                Fake Job & Internship Detection System
+            </h1>
+            <p class="text-slate-400 text-base">
+                Protect yourself from recruitment fraud. Analyze text listings or paste a live URL to verify authenticity using fine-tuned NLP classification.
+            </p>
+        </div>
+
+        <!-- Live Analytics Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-5 flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Total Scans</p>
+                    <h3 id="statTotal" class="text-2xl font-bold text-white mt-1">0</h3>
+                </div>
+                <div class="p-3 bg-blue-500/10 text-blue-400 rounded-lg">
+                    <i class="fa-solid fa-magnifying-glass text-xl"></i>
+                </div>
+            </div>
+
+            <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-5 flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Genuine Jobs</p>
+                    <h3 id="statGenuine" class="text-2xl font-bold text-emerald-400 mt-1">0</h3>
+                </div>
+                <div class="p-3 bg-emerald-500/10 text-emerald-400 rounded-lg">
+                    <i class="fa-solid fa-circle-check text-xl"></i>
+                </div>
+            </div>
+
+            <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-5 flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Fraudulent Jobs</p>
+                    <h3 id="statFraud" class="text-2xl font-bold text-rose-400 mt-1">0</h3>
+                </div>
+                <div class="p-3 bg-rose-500/10 text-rose-400 rounded-lg">
+                    <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+                </div>
+            </div>
+
+            <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-5 flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Fraud Rate</p>
+                    <h3 id="statRate" class="text-2xl font-bold text-amber-400 mt-1">0%</h3>
+                </div>
+                <div class="p-3 bg-amber-500/10 text-amber-400 rounded-lg">
+                    <i class="fa-solid fa-chart-pie text-xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detector Workspace Card -->
+        <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl shadow-xl overflow-hidden">
+            
+            <!-- Navigation Tabs -->
+            <div class="flex border-b border-slate-700 bg-slate-900/40">
+                <button id="tabTextBtn" onclick="switchTab('text')" class="flex-1 py-4 px-6 text-sm font-semibold flex items-center justify-center space-x-2 border-b-2 border-blue-500 text-blue-400 transition-all">
+                    <i class="fa-solid fa-file-lines"></i>
+                    <span>Manual Text Analysis</span>
+                </button>
+                <button id="tabUrlBtn" onclick="switchTab('url')" class="flex-1 py-4 px-6 text-sm font-semibold flex items-center justify-center space-x-2 border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition-all">
+                    <i class="fa-solid fa-link"></i>
+                    <span>Web URL Scanner</span>
+                </button>
+            </div>
+
+            <div class="p-6 sm:p-8 space-y-6">
+                
+                <!-- Tab 1: Manual Text Input Form -->
+                <form id="textForm" onsubmit="handleTextSubmit(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Job Title (Optional)</label>
+                            <input type="text" id="jobTitle" placeholder="e.g. Software Engineer Intern" class="w-full bg-slate-900/80 border border-slate-700 rounded-lg px-4 py-2.5 text-slate-200 text-sm focus:outline-none focus:border-blue-500 transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Company Name (Optional)</label>
+                            <input type="text" id="companyName" placeholder="e.g. TechCorp Solutions" class="w-full bg-slate-900/80 border border-slate-700 rounded-lg px-4 py-2.5 text-slate-200 text-sm focus:outline-none focus:border-blue-500 transition">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Job Description <span class="text-rose-400">*</span></label>
+                        <textarea id="jobDescription" rows="6" required placeholder="Paste the full job posting description text here..." class="w-full bg-slate-900/80 border border-slate-700 rounded-lg p-4 text-slate-200 text-sm focus:outline-none focus:border-blue-500 transition"></textarea>
+                    </div>
+                    <button type="submit" id="textSubmitBtn" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold py-3 px-6 rounded-lg shadow-lg hover:shadow-blue-500/25 transition-all flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>Analyze Job Text</span>
+                    </button>
+                </form>
+
+                <!-- Tab 2: URL Scanner Form -->
+                <form id="urlForm" onsubmit="handleUrlSubmit(event)" class="space-y-4 hidden">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Job Posting Link / URL <span class="text-rose-400">*</span></label>
+                        <input type="url" id="jobUrl" required placeholder="https://www.linkedin.com/jobs/view/..." class="w-full bg-slate-900/80 border border-slate-700 rounded-lg px-4 py-3 text-slate-200 text-sm focus:outline-none focus:border-blue-500 transition">
+                    </div>
+                    <button type="submit" id="urlSubmitBtn" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-3 px-6 rounded-lg shadow-lg hover:shadow-indigo-500/25 transition-all flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-globe"></i>
+                        <span>Fetch & Analyze URL</span>
+                    </button>
+                </form>
+
+                <!-- Results Output Display Card -->
+                <div id="resultCard" class="hidden border rounded-xl p-6 transition-all duration-300">
+                    <div class="flex items-start justify-between">
+                        <div class="space-y-1">
+                            <span id="resultBadge" class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider"></span>
+                            <h3 id="resultTitle" class="text-xl font-bold text-white pt-2"></h3>
+                            <p id="resultPreview" class="text-xs text-slate-400 max-w-2xl line-clamp-2 pt-1"></p>
+                        </div>
+                        <div class="text-right">
+                            <span class="block text-xs font-semibold uppercase text-slate-400">Confidence</span>
+                            <span id="resultScore" class="text-3xl font-extrabold"></span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Scan History Table -->
+        <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl shadow-xl p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="text-lg font-bold text-white flex items-center space-x-2">
+                    <i class="fa-solid fa-clock-rotate-left text-blue-400"></i>
+                    <span>Recent Activity History</span>
+                </h2>
+                <button onclick="loadHistory()" class="text-xs text-blue-400 hover:text-blue-300 transition flex items-center space-x-1">
+                    <i class="fa-solid fa-arrows-rotate"></i>
+                    <span>Refresh</span>
+                </button>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-900/60 text-slate-400 text-xs uppercase border-b border-slate-700">
+                        <tr>
+                            <th class="px-4 py-3">Timestamp</th>
+                            <th class="px-4 py-3">Job Title / Source</th>
+                            <th class="px-4 py-3">Company</th>
+                            <th class="px-4 py-3">Prediction</th>
+                            <th class="px-4 py-3">Confidence</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTableBody" class="divide-y divide-slate-700/50 text-slate-300">
+                        <!-- Rows dynamically populated -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Frontend Scripting -->
+    <script>
+        // Load initial analytics and history on startup
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAnalytics();
+            loadHistory();
+        });
+
+        // Tab Switcher
+        function switchTab(tab) {
+            const textForm = document.getElementById('textForm');
+            const urlForm = document.getElementById('urlForm');
+            const textBtn = document.getElementById('tabTextBtn');
+            const urlBtn = document.getElementById('tabUrlBtn');
+            const resultCard = document.getElementById('resultCard');
+
+            resultCard.classList.add('hidden');
+
+            if (tab === 'text') {
+                textForm.classList.remove('hidden');
+                urlForm.classList.add('hidden');
+                textBtn.className = 'flex-1 py-4 px-6 text-sm font-semibold flex items-center justify-center space-x-2 border-b-2 border-blue-500 text-blue-400 transition-all';
+                urlBtn.className = 'flex-1 py-4 px-6 text-sm font-semibold flex items-center justify-center space-x-2 border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition-all';
+            } else {
+                textForm.classList.add('hidden');
+                urlForm.classList.remove('hidden');
+                urlBtn.className = 'flex-1 py-4 px-6 text-sm font-semibold flex items-center justify-center space-x-2 border-b-2 border-indigo-500 text-indigo-400 transition-all';
+                textBtn.className = 'flex-1 py-4 px-6 text-sm font-semibold flex items-center justify-center space-x-2 border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition-all';
+            }
+        }
+
+        // Handle Manual Text Scan Submission
+        async function handleTextSubmit(event) {
+            event.preventDefault();
+            const btn = document.getElementById('textSubmitBtn');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Analyzing...</span>`;
+
+            const payload = {
+                job_title: document.getElementById('jobTitle').value,
+                company: document.getElementById('companyName').value,
+                description: document.getElementById('jobDescription').value
+            };
+
+            try {
+                const res = await fetch('/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                
+                if (data.status === 'success') {
+                    displayResult(data.prediction, data.confidence, payload.job_title || 'Manual Entry Scan', payload.description);
+                    loadAnalytics();
+                    loadHistory();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (err) {
+                alert('Connection error to Flask backend.');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i><span>Analyze Job Text</span>`;
+            }
+        }
+
+        // Handle URL Scan Submission
+        async function handleUrlSubmit(event) {
+            event.preventDefault();
+            const btn = document.getElementById('urlSubmitBtn');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Scraping URL...</span>`;
+
+            const payload = {
+                url: document.getElementById('jobUrl').value
+            };
+
+            try {
+                const res = await fetch('/predict-url', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+
+                if (data.status === 'success') {
+                    displayResult(data.prediction, data.confidence, data.title, data.scraped_preview);
+                    loadAnalytics();
+                    loadHistory();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (err) {
+                alert('Connection error to Flask backend.');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-globe"></i><span>Fetch & Analyze URL</span>`;
+            }
+        }
+
+        // Render Classification Output Card
+        function displayResult(prediction, score, title, textPreview) {
+            const card = document.getElementById('resultCard');
+            const badge = document.getElementById('resultBadge');
+            const titleEl = document.getElementById('resultTitle');
+            const scoreEl = document.getElementById('resultScore');
+            const previewEl = document.getElementById('resultPreview');
+
+            const isFraud = prediction === 'Fraudulent';
+
+            card.classList.remove('hidden');
+            if (isFraud) {
+                card.className = 'border border-rose-500/50 bg-rose-500/10 rounded-xl p-6 transition-all duration-300';
+                badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-500/40';
+                badge.textContent = '⚠️ Fraudulent Listing Detected';
+                scoreEl.className = 'text-3xl font-extrabold text-rose-400';
+            } else {
+                card.className = 'border border-emerald-500/50 bg-emerald-500/10 rounded-xl p-6 transition-all duration-300';
+                badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+                badge.textContent = '✅ Genuine Listing Verified';
+                scoreEl.className = 'text-3xl font-extrabold text-emerald-400';
+            }
+
+            titleEl.textContent = title;
+            scoreEl.textContent = score + '%';
+            previewEl.textContent = textPreview ? textPreview : '';
+        }
+
+        // Load Analytics Counter Cards from Backend API
+        async function loadAnalytics() {
+            try {
+                const res = await fetch('/analytics-data');
+                const data = await res.json();
+                if (data.status === 'success') {
+                    document.getElementById('statTotal').textContent = data.total_scans;
+                    document.getElementById('statGenuine').textContent = data.genuine_scans;
+                    document.getElementById('statFraud').textContent = data.fraud_scans;
+                    document.getElementById('statRate').textContent = data.fraud_percentage + '%';
+                }
+            } catch (err) {
+                console.error('Failed to load analytics data', err);
+            }
+        }
+
+        // Load Recent SQLite History Table Rows from Backend API
+        async function loadHistory() {
+            try {
+                const res = await fetch('/history');
+                const data = await res.json();
+                if (data.status === 'success') {
+                    const tbody = document.getElementById('historyTableBody');
+                    tbody.innerHTML = '';
+                    
+                    if (data.history.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-4 text-center text-slate-500 italic">No scanning history recorded yet.</td></tr>`;
+                        return;
+                    }
+
+                    data.history.forEach(item => {
+                        const isFraud = item.prediction === 'Fraudulent';
+                        const badgeStyle = isFraud 
+                            ? 'bg-rose-500/20 text-rose-300 border-rose-500/30' 
+                            : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30';
+                        
+                        const row = document.createElement('tr');
+                        row.className = 'hover:bg-slate-800/40 transition';
+                        row.innerHTML = `
+                            <td class="px-4 py-3 text-xs text-slate-400">${item.timestamp}</td>
+                            <td class="px-4 py-3 font-medium text-white">${item.job_title || 'N/A'}</td>
+                            <td class="px-4 py-3 text-slate-400">${item.company || 'N/A'}</td>
+                            <td class="px-4 py-3">
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border ${badgeStyle}">
+                                    ${item.prediction}
+                                </span>
+                            </td>
+                            <td class="px-4 py-3 font-semibold">${(item.confidence * 100).toFixed(1)}%</td>
+                        `;
+                        tbody.appendChild(row);
+                    });
+                }
+            } catch (err) {
+                console.error('Failed to load history data', err);
+            }
+        }
+    </script>
+</body>
+</html>
